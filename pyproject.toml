@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "inventerreur"
+version = "0.1.0"
+description = "Contrôle qualité automatisé des données d'inventaire multi-entrepôts (great_expectations, Prefect, MySQL, Metabase)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pandas>=2.0",
+    "great_expectations>=1.3,<2",
+    "prefect>=3.1,<4",
+    "SQLAlchemy>=2.0",
+    "PyMySQL>=1.1",
+    "cryptography>=42",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+inventerreur = "inventerreur.__main__:main"
+
+[tool.setuptools]
+packages = ["inventerreur"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
+addopts = "-p no:cacheprovider"
+filterwarnings = ["ignore::DeprecationWarning", "ignore::UserWarning", "ignore::FutureWarning"]
