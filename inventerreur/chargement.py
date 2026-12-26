@@ -8,6 +8,7 @@ Chaque ligne reçoit un identifiant `ligne` (numéro de ligne dans la source).
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -43,13 +44,14 @@ def lire_csv(chemin: str | Path) -> pd.DataFrame:
 
 
 def lire_sql(url: str, table: str = "inventaire", date_inventaire: str | None = None) -> pd.DataFrame:
-    requete = f"SELECT {', '.join(COLONNES)} FROM {table}"
-    params = {}
-    if date_inventaire:
-        requete += " WHERE date_inventaire = :d"
-        params = {"d": date_inventaire}
+    """Lit un relevé d'inventaire ; sans date précisée, le plus récent présent dans la table."""
+    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", table):
+        raise ValueError(f"Nom de table invalide : {table!r}")
     with create_engine(url).connect() as cnx:
-        brut = pd.read_sql(text(requete), cnx, params=params, dtype=str)
+        if date_inventaire is None:
+            date_inventaire = cnx.execute(text(f"SELECT MAX(date_inventaire) FROM {table}")).scalar()
+        requete = text(f"SELECT {', '.join(COLONNES)} FROM {table} WHERE date_inventaire = :d")
+        brut = pd.read_sql(requete, cnx, params={"d": date_inventaire}, dtype=str)
     return preparer(brut)
 
 

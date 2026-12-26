@@ -10,7 +10,7 @@ Quatre tables alimentent le tableau de bord Metabase :
 from __future__ import annotations
 
 import pandas as pd
-from sqlalchemy import (Column, DateTime, Float, Integer, MetaData, String, Table, create_engine, delete, select)
+from sqlalchemy import Column, DateTime, Float, Integer, MetaData, String, Table, create_engine, delete, select
 from sqlalchemy.engine import Engine
 
 meta = MetaData()

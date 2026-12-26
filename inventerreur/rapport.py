@@ -47,9 +47,9 @@ def _table(df: pd.DataFrame, max_lignes: int | None = None) -> str:
     vue = df.head(max_lignes) if max_lignes else df
     tete = "".join(f"<th>{html.escape(LIBELLES.get(c, c))}</th>" for c in vue.columns)
     corps = []
-    for _, l in vue.iterrows():
+    for _, lg in vue.iterrows():
         cellules = []
-        for c, v in l.items():
+        for c, v in lg.items():
             texte = "" if v is None or (not isinstance(v, str) and pd.isna(v)) else str(v)
             classe = f" class='sev-{texte}'" if c == "severite" else ""
             cellules.append(f"<td{classe}>{html.escape(texte)}</td>")
@@ -63,7 +63,10 @@ def rapport_html(resultat, indicateurs: pd.DataFrame) -> str:
     r = resultat
     couleur = COULEURS.get(r.statut, "#444")
     regles = r.resume[["code_regle", "description", "severite", "statut", "nb_anomalies", "taux_anomalies"]].copy()
-    regles = regles.sort_values(["statut", "severite", "code_regle"], ascending=[True, True, True])
+    ordre_statut = {"non conforme": 0, "erreur": 1, "non évaluée": 2, "conforme": 3}
+    ordre_sev = {"critique": 0, "majeure": 1, "mineure": 2}
+    regles = regles.assign(_s=regles["statut"].map(ordre_statut), _g=regles["severite"].map(ordre_sev))
+    regles = regles.sort_values(["_s", "_g", "code_regle"]).drop(columns=["_s", "_g"])
     regles.columns = ["Règle", "Description", "Sévérité", "Statut", "Anomalies", "Taux"]
     regles["Taux"] = (regles["Taux"] * 100).round(2).astype(str) + " %"
     ind = indicateurs.copy()

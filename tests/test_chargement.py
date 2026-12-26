@@ -34,3 +34,22 @@ def test_aller_retour_base(tmp_path):
     assert lu["quantite_stock"].dtype == "float64"
     assert charger_source(url, date_inventaire="1999-01-01").empty
     create_engine(url).dispose()
+
+
+def test_source_sql_sans_date_prend_le_dernier_releve(tmp_path):
+    from datetime import date
+
+    url = f"sqlite:///{tmp_path / 'source.db'}"
+    for jour in (date(2026, 12, 24), date(2026, 12, 25)):
+        df, _ = generer_inventaire(jour, n_articles=20, taux_anomalies=0, graine=jour.day)
+        ecrire_csv(df, tmp_path / f"{jour}.csv")
+        importer_csv_en_base(tmp_path / f"{jour}.csv", url)
+    lu = charger_source(url)
+    assert set(lu["date_inventaire"]) == {"2026-12-25"}
+
+
+def test_nom_de_table_controle():
+    import pytest
+
+    with pytest.raises(ValueError):
+        charger_source("sqlite://", table="inventaire; DROP TABLE x")

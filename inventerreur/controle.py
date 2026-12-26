@@ -124,10 +124,10 @@ def _controles_pandas(df: pd.DataFrame) -> tuple[list[dict], list[dict]]:
         resume.append({"code_regle": code, "description": desc, "severite": sev,
                        "statut": "non conforme" if len(lignes) else "conforme", "nb_controles": int(n_controles),
                        "nb_anomalies": int(len(lignes))})
-        for (_, l), v in zip(lignes.iterrows(), valeurs):
-            anomalies.append({"ligne": None if pd.isna(l.get("ligne")) else int(l["ligne"]), "code_regle": code,
+        for (_, lg), v in zip(lignes.iterrows(), valeurs):
+            anomalies.append({"ligne": None if pd.isna(lg.get("ligne")) else int(lg["ligne"]), "code_regle": code,
                               "severite": sev, "colonne": colonne, "valeur": v, "description": desc,
-                              "entrepot_id": l.get("entrepot_id")})
+                              "entrepot_id": lg.get("entrepot_id")})
 
     if {"date_inventaire", "date_derniere_sortie"} <= set(df.columns):
         d_inv = pd.to_datetime(df["date_inventaire"], format="%Y-%m-%d", errors="coerce")
@@ -158,8 +158,8 @@ def _controles_pandas(df: pd.DataFrame) -> tuple[list[dict], list[dict]]:
                    "statut": "non conforme" if ko_lignes else "conforme",
                    "nb_controles": len(df) * len([c for c in COLONNES_NUMERIQUES if c in df.columns]),
                    "nb_anomalies": len(ko_lignes)})
-    for (_, l), col, v in zip(sous.iterrows(), ko_cols, ko_vals):
-        anomalies.append({"ligne": int(l["ligne"]), "code_regle": "TYP-01", "severite": sev, "colonne": col,
+    for (_, lg), col, v in zip(sous.iterrows(), ko_cols, ko_vals):
+        anomalies.append({"ligne": int(lg["ligne"]), "code_regle": "TYP-01", "severite": sev, "colonne": col,
                           "valeur": v, "description": desc})
     return resume, anomalies
 

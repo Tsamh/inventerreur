@@ -1,6 +1,6 @@
 import pandas as pd
-
 from conftest import ATTENDU
+
 from inventerreur.chargement import preparer
 from inventerreur.controle import controler
 

@@ -13,8 +13,17 @@ from dataclasses import dataclass, field
 
 import great_expectations.expectations as gxe
 
-from .referentiel import (CATEGORIES, CLE, COLONNES, ENTREPOTS, FORMAT_DATE, QUANTITE_MAX, REGEX_EMPLACEMENT,
-                          REGEX_FOURNISSEUR, REGEX_SKU)
+from .referentiel import (
+    CATEGORIES,
+    CLE,
+    COLONNES,
+    ENTREPOTS,
+    FORMAT_DATE,
+    QUANTITE_MAX,
+    REGEX_EMPLACEMENT,
+    REGEX_FOURNISSEUR,
+    REGEX_SKU,
+)
 
 CRITIQUE, MAJEURE, MINEURE = "critique", "majeure", "mineure"
 

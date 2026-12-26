@@ -37,6 +37,8 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--cron", default=config.CRON)
     s.add_argument("--fuseau", default=config.FUSEAU)
 
+    sous.add_parser("metabase", help="configure Metabase (compte, base MySQL, questions, tableau de bord)")
+
     a = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s - %(message)s")
 
@@ -62,6 +64,10 @@ def main(argv: list[str] | None = None) -> int:
         from .flux import servir
 
         servir(a.cron, a.fuseau)
+    elif a.commande == "metabase":
+        from .metabase import depuis_environnement
+
+        print(f"Tableau de bord Metabase prêt (id {depuis_environnement()})")
     return 0
 
 
